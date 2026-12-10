@@ -1,0 +1,12 @@
+/.qtcreator/
+/build/
+/debug/
+/release/
+*.user
+*.user.*
+*.o
+moc_*
+*.exe
+Makefile*
+.qmake.stash
+history.txt

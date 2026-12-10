@@ -8,9 +8,19 @@
 #include <QTextStream>
 #include <QtNumeric>
 
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
+#ifdef Q_OS_WIN
+    // QTextStream writes UTF-8 bytes, so use the same code page in the console.
+    if (GetConsoleOutputCP() != 0)
+        SetConsoleOutputCP(CP_UTF8);
+#endif
+
     QTextStream in(stdin);
     QTextStream out(stdout);
     in.setEncoding(QStringConverter::Utf8);

@@ -1,6 +1,8 @@
 #include "mainwindow.h"
+#include "storage/filmstorage.h"
 
 #include <QAction>
+#include <QCloseEvent>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -56,12 +58,21 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *clearAction = fileMenu->addAction(QStringLiteral("Новая карточка"), this, &MainWindow::clearForm);
     clearAction->setShortcut(QKeySequence::New);
+    auto *saveAction = fileMenu->addAction(QStringLiteral("Сохранить"), this, [this] {
+        saveCatalog();
+    });
+    saveAction->setShortcut(QKeySequence::Save);
+    auto *autosaveAction = fileMenu->addAction(QStringLiteral("Автосохранение"));
+    autosaveAction->setCheckable(true);
+    autosaveAction->setChecked(true);
+    connect(autosaveAction, &QAction::toggled, this, &MainWindow::setAutosave);
     fileMenu->addAction(QStringLiteral("Выход"), this, &QWidget::close);
     auto *addAction = filmsMenu->addAction(QStringLiteral("Добавить"), this, &MainWindow::addFilm);
     auto *editAction = filmsMenu->addAction(QStringLiteral("Применить правки"), this, &MainWindow::editFilm);
     auto *removeAction = filmsMenu->addAction(QStringLiteral("Удалить"), this, &MainWindow::removeFilm);
     removeAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+D")));
     toolbar->addAction(clearAction);
+    toolbar->addAction(saveAction);
     toolbar->addAction(addAction);
     toolbar->addAction(editAction);
     toolbar->addAction(removeAction);
@@ -73,12 +84,35 @@ MainWindow::MainWindow(QWidget *parent)
     connect(addButton, &QPushButton::clicked, this, &MainWindow::addFilm);
     connect(editButton, &QPushButton::clicked, this, &MainWindow::editFilm);
     connect(m_list, &QListWidget::currentRowChanged, this, &MainWindow::showFilm);
-    connect(m_catalog, &Catalog::changed, this, &MainWindow::refreshList);
+    QList<Film> films;
+    const QString loadError = FilmStorage::load(films);
+    m_canSave = loadError.isEmpty();
+    if (m_canSave) {
+        for (const Film &film : films)
+            m_catalog->addFilm(film);
+    } else {
+        autosaveAction->setChecked(false);
+        autosaveAction->setEnabled(false);
+    }
+
+    m_saveTimer.setSingleShot(true);
+    m_saveTimer.setInterval(800);
+    setAutosave(autosaveAction->isChecked());
+    connect(m_catalog, &Catalog::changed, this, [this] {
+        refreshList();
+        m_dirty = true;
+        if (m_saveConnection)
+            m_saveTimer.start();
+    });
     connect(m_catalog, &Catalog::errorOccurred, this, [this](const QString &message) {
         statusBar()->showMessage(message);
     });
+    refreshList();
     clearForm();
-    statusBar()->showMessage(QStringLiteral("Каталог открыт"));
+    if (!m_canSave) {
+        statusBar()->showMessage(QStringLiteral("Не удалось открыть каталог. Исходный файл сохранён. ")
+                                 + loadError);
+    }
 }
 
 Film MainWindow::formFilm() const
@@ -142,4 +176,55 @@ void MainWindow::refreshList()
                         .arg(film.title).arg(film.year).arg(film.genre).arg(film.rating));
     }
     statusBar()->showMessage(QStringLiteral("Фильмов в каталоге: %1").arg(m_list->count()));
+}
+
+void MainWindow::setAutosave(bool enabled)
+{
+    // У таймера остаётся только один обработчик, даже если режим переключали много раз.
+    disconnect(m_saveConnection);
+    m_saveConnection = {};
+    m_saveTimer.stop();
+    if (enabled && m_canSave) {
+        m_saveConnection = connect(&m_saveTimer, &QTimer::timeout, this, [this] {
+            saveCatalog();
+        });
+        if (m_dirty)
+            m_saveTimer.start();
+    }
+}
+
+bool MainWindow::saveCatalog()
+{
+    if (!m_canSave) {
+        statusBar()->showMessage(QStringLiteral("Сохранение отключено. Сначала исправьте файл каталога."));
+        return false;
+    }
+    if (!m_dirty)
+        return true;
+
+    const QString error = FilmStorage::save(m_catalog->films());
+    if (!error.isEmpty()) {
+        statusBar()->showMessage(QStringLiteral("Ошибка сохранения. ") + error);
+        return false;
+    }
+
+    m_dirty = false;
+    m_saveTimer.stop();
+    statusBar()->showMessage(QStringLiteral("Каталог сохранён"));
+    return true;
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (m_dirty && !saveCatalog()) {
+        const auto answer = QMessageBox::question(this, QStringLiteral("Каталог не сохранён"),
+                                                   QStringLiteral("Закрыть окно без сохранения?"),
+                                                   QMessageBox::Yes | QMessageBox::No,
+                                                   QMessageBox::No);
+        if (answer != QMessageBox::Yes) {
+            event->ignore();
+            return;
+        }
+    }
+    QMainWindow::closeEvent(event);
 }

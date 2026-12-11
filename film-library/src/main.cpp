@@ -1,9 +1,19 @@
+#include <QApplication>
 #include <QCoreApplication>
 
 #include "console.h"
+#include "windows/mainwindow.h"
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv);
-    return runConsole();
+    if (argc > 1 && QByteArray(argv[1]) == "--console") {
+        QCoreApplication app(argc, argv);
+        return runConsole();
+    }
+
+    QApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("FilmLibrary"));
+    MainWindow window;
+    window.show();
+    return app.exec();
 }

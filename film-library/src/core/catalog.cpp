@@ -33,6 +33,24 @@ bool Catalog::addFilm(const Film &film)
     return true;
 }
 
+bool Catalog::editFilm(int index, const Film &film)
+{
+    if (index < 0 || index >= m_films.size()) {
+        emit errorOccurred(QStringLiteral("Выберите фильм для редактирования."));
+        return false;
+    }
+
+    const QString error = validationError(film);
+    if (!error.isEmpty()) {
+        emit errorOccurred(error);
+        return false;
+    }
+
+    m_films[index] = {film.title.trimmed(), film.year, film.genre.trimmed(), film.rating};
+    emit changed();
+    return true;
+}
+
 bool Catalog::removeFilm(int index)
 {
     if (index < 0 || index >= m_films.size()) {

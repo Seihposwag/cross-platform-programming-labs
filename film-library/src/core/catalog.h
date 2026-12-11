@@ -25,6 +25,7 @@ public:
 
 public slots:
     bool addFilm(const Film &film);
+    bool editFilm(int index, const Film &film);
     bool removeFilm(int index);
 
 signals:

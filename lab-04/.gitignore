@@ -1,0 +1,17 @@
+/.qtcreator/
+/build/
+/debug/
+/release/
+*.user
+*.user.*
+*.o
+moc_*
+qrc_*
+ui_*
+*.exe
+*.dll
+*.so
+*.so.*
+*.dylib
+Makefile*
+.qmake.stash

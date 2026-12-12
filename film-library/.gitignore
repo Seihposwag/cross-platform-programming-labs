@@ -9,3 +9,8 @@ moc_*
 *.exe
 Makefile*
 .qmake.stash
+
+/dist/
+*.dll
+*.sqlite*
+*.qm

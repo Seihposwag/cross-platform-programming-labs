@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QString>
 
+// Основные поля фильма для проверки и консольного режима.
 struct Film
 {
     QString title;
@@ -13,6 +14,7 @@ struct Film
     double rating;
 };
 
+// Учебный каталог в памяти и общие правила проверки.
 class Catalog : public QObject
 {
     Q_OBJECT

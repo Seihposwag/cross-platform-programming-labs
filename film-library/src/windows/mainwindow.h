@@ -1,47 +1,44 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
+#pragma once
+#include "models/filmfilter.h"
+#include "widgets/chart.h"
+#include "threads/transfer.h"
+#include "network/exchange.h"
 
-#include <QMainWindow>
-#include <QTimer>
-
-#include "core/catalog.h"
-
-class QCloseEvent;
-class QDoubleSpinBox;
-class QLineEdit;
-class QListWidget;
-class QSpinBox;
-
+// Главное окно соединяет таблицу, фильтры и действия пользователя.
 class MainWindow : public QMainWindow
 {
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    MainWindow();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    void clearForm();
-    void showFilm(int row);
-    void addFilm();
-    void editFilm();
-    void removeFilm();
-    void refreshList();
-    Film formFilm() const;
-    void setAutosave(bool enabled);
-    bool saveCatalog();
+    void buildView();
+    void buildMenu();
+    void theme(bool dark);
+    void refresh(QString id = {});
+    void filter();
+    void details();
+    QJsonObject current() const;
+    void edit(bool adding);
+    void erase();
+    void share();
+    void transfer(bool exporting, QString path = {});
+    void notify(QString text);
+    bool failed(QString error);
 
-    QTimer m_saveTimer;
-    QMetaObject::Connection m_saveConnection;
-    bool m_dirty = false;
-    bool m_canSave = true;
-
-    Catalog *m_catalog;
-    QListWidget *m_list;
-    QLineEdit *m_title;
-    QSpinBox *m_year;
-    QLineEdit *m_genre;
-    QDoubleSpinBox *m_rating;
+    QSqlTableModel m_model;
+    FilmFilter m_filter;
+    Transfer m_transfer;
+    Exchange m_exchange;
+    QTableView *m_table;
+    QLineEdit *m_search;
+    QComboBox *m_genre, *m_status;
+    QLabel *m_title, *m_meta, *m_cover, *m_notes, *m_count, *m_toast;
+    QProgressBar *m_progress;
+    Chart *m_chart;
+    QPropertyAnimation *m_animation;
+    QAction *m_edit, *m_remove, *m_share;
+    bool m_busy = false;
 };
-
-#endif

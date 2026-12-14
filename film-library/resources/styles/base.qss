@@ -1,0 +1,19 @@
+QWidget { font-size: 14px; }
+QToolBar { border: none; padding: 8px 16px; spacing: 6px; background: @card; }
+QMenuBar { padding: 3px 12px; background: @card; }
+QToolButton, QPushButton { border: none; border-radius: 8px; padding: 8px 12px; background: @soft; }
+QToolButton:hover, QPushButton:hover, QMenu::item:selected, QMenuBar::item:selected { background: @select; }
+QPushButton#primary, QToolButton#primary, QLabel#toast { background: #ba2866; color: white; border-radius: 9px; padding: 9px 16px; }
+QPushButton#primary:hover, QToolButton#primary:hover { background: #992054; }
+QLabel#brand { font-size: 29px; font-weight: bold; color: @accent; }
+QLabel#title { font-size: 20px; font-weight: bold; }
+QLabel#meta { color: @accent; font-weight: bold; }
+QFrame#card, QTableView { background: @card; border: 1px solid @border; border-radius: 14px; }
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit { background: @card; padding: 8px; border: 1px solid @border; border-radius: 8px; }
+QLineEdit:focus, QTextEdit:focus { border-color: #ef5798; }
+QHeaderView::section { border: none; background: @soft; padding: 11px 6px; font-weight: bold; }
+QTableView { padding: 6px; selection-background-color: @select; selection-color: @ink; outline: none; }
+QTableView::item { border-bottom: 1px solid @border; padding-left: 5px; }
+QTableView::item:hover { background: @soft; }
+QStatusBar { background: @card; padding: 4px; }
+QProgressBar::chunk { background: #ef5798; }

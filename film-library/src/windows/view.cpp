@@ -114,7 +114,8 @@ void MainWindow::theme(bool dark)
     palette.setColor(QPalette::HighlightedText, Qt::white);
     qApp->setPalette(palette);
     QFile file(":/styles/base.qss");
-    file.open(QFile::ReadOnly);
+    if (!file.open(QFile::ReadOnly))
+        return;
     QString css = QString::fromUtf8(file.readAll());
     css.replace("@card", card.name()).replace("@ink", ink.name())
        .replace("@accent", dark ? "#ff9dc9" : "#ab205c")

@@ -9,6 +9,7 @@ class MainWindow : public QMainWindow
 {
 public:
     MainWindow();
+    friend class FilmTest;
 
 protected:
     void closeEvent(QCloseEvent *event) override;

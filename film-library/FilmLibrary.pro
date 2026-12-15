@@ -1,9 +1,7 @@
-QT += widgets
-CONFIG += c++17 cmdline console
-CONFIG -= app_bundle
+QT += widgets sql network
+CONFIG += c++17
 TARGET = FilmLibrary
-TEMPLATE = app
-
-SOURCES += src/main.cpp src/core/catalog.cpp src/console.cpp src/windows/mainwindow.cpp src/storage/filmstorage.cpp
-HEADERS += src/core/catalog.h src/console.h src/windows/mainwindow.h src/storage/filmstorage.h
-INCLUDEPATH += $$quote($$PWD/src)
+INCLUDEPATH += src
+SOURCES += $$files($$PWD/src/*.cpp, true)
+HEADERS += $$files($$PWD/src/*.h, true)
+RESOURCES += resources/resources.qrc

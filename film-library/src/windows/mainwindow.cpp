@@ -1,230 +1,196 @@
 #include "mainwindow.h"
-#include "storage/filmstorage.h"
+#include "editor.h"
 
-#include <QAction>
-#include <QCloseEvent>
-#include <QDoubleSpinBox>
-#include <QFormLayout>
-#include <QHBoxLayout>
-#include <QKeySequence>
-#include <QLineEdit>
-#include <QListWidget>
-#include <QMenuBar>
-#include <QMessageBox>
-#include <QPushButton>
-#include <QSpinBox>
-#include <QStatusBar>
-#include <QToolBar>
-#include <QVBoxLayout>
+using namespace Library;
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), m_catalog(new Catalog(this))
+MainWindow::MainWindow() : m_exchange(this)
 {
-    setWindowTitle(QStringLiteral("Медиатека фильмов"));
-    resize(760, 420);
-
-    auto *central = new QWidget(this);
-    setCentralWidget(central);
-    auto *layout = new QHBoxLayout(central);
-    m_list = new QListWidget(central);
-    m_list->setObjectName(QStringLiteral("films"));
-    layout->addWidget(m_list, 3);
-
-    auto *formPanel = new QWidget(central);
-    layout->addWidget(formPanel, 2);
-    auto *form = new QFormLayout(formPanel);
-    m_title = new QLineEdit(formPanel);
-    m_title->setObjectName(QStringLiteral("filmTitle"));
-    m_year = new QSpinBox(formPanel);
-    m_year->setRange(1888, 2100);
-    m_genre = new QLineEdit(formPanel);
-    m_genre->setObjectName(QStringLiteral("filmGenre"));
-    m_rating = new QDoubleSpinBox(formPanel);
-    m_rating->setRange(0, 10);
-    m_rating->setDecimals(1);
-    form->addRow(QStringLiteral("Название"), m_title);
-    form->addRow(QStringLiteral("Год"), m_year);
-    form->addRow(QStringLiteral("Жанр"), m_genre);
-    form->addRow(QStringLiteral("Рейтинг"), m_rating);
-
-    auto *addButton = new QPushButton(QStringLiteral("Добавить"), formPanel);
-    auto *editButton = new QPushButton(QStringLiteral("Применить правки"), formPanel);
-    form->addRow(addButton, editButton);
-
-    auto *fileMenu = menuBar()->addMenu(QStringLiteral("Файл"));
-    auto *filmsMenu = menuBar()->addMenu(QStringLiteral("Фильмы"));
-    auto *helpMenu = menuBar()->addMenu(QStringLiteral("Справка"));
-    auto *toolbar = addToolBar(QStringLiteral("Фильмы"));
-
-    auto *clearAction = fileMenu->addAction(QStringLiteral("Новая карточка"), this, &MainWindow::clearForm);
-    clearAction->setShortcut(QKeySequence::New);
-    auto *saveAction = fileMenu->addAction(QStringLiteral("Сохранить"), this, [this] {
-        saveCatalog();
+    setWindowTitle("FilmLibrary  •  Медиатека фильмов");
+    setWindowIcon(QIcon(":/icons/heart.svg"));
+    resize(1160, 770);
+    restoreGeometry(QSettings().value("geometry").toByteArray());
+    m_model.setTable("films");
+    QStringList headers{"ID", "Название", "Год", "Жанр", "Оценка", "Статус"};
+    for (int i = 0; i < headers.size(); ++i)
+        m_model.setHeaderData(i, Qt::Horizontal, headers[i]);
+    m_filter.setSourceModel(&m_model);
+    buildView();
+    buildMenu();
+    statusBar()->addPermanentWidget(new QLabel(
+        QString("SQLite   •   TCP %1").arg(m_exchange.serverPort()), this));
+    connect(&m_exchange, &Exchange::message, this, &MainWindow::notify);
+    connect(&m_exchange, &Exchange::incoming, this, [this](QJsonObject film) {
+        if (!m_busy && QMessageBox::question(this, "Получен фильм",
+            "Добавить или обновить «" + film.value("title").toString().toHtmlEscaped() + "»?") == QMessageBox::Yes
+            && !failed(write(m_model.database(), {film}))) {
+            refresh();
+            notify("Фильм получен по TCP");
+        }
     });
-    saveAction->setShortcut(QKeySequence::Save);
-    auto *autosaveAction = fileMenu->addAction(QStringLiteral("Автосохранение"));
-    autosaveAction->setCheckable(true);
-    autosaveAction->setChecked(true);
-    connect(autosaveAction, &QAction::toggled, this, &MainWindow::setAutosave);
-    fileMenu->addAction(QStringLiteral("Выход"), this, &QWidget::close);
-    auto *addAction = filmsMenu->addAction(QStringLiteral("Добавить"), this, &MainWindow::addFilm);
-    auto *editAction = filmsMenu->addAction(QStringLiteral("Применить правки"), this, &MainWindow::editFilm);
-    auto *removeAction = filmsMenu->addAction(QStringLiteral("Удалить"), this, &MainWindow::removeFilm);
-    removeAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+D")));
-    toolbar->addAction(clearAction);
-    toolbar->addAction(saveAction);
-    toolbar->addAction(addAction);
-    toolbar->addAction(editAction);
-    toolbar->addAction(removeAction);
-    helpMenu->addAction(QStringLiteral("О программе"), this, [this] {
-        QMessageBox::information(this, QStringLiteral("Медиатека фильмов"),
-                                 QStringLiteral("Заполните карточку и нажмите «Добавить». Выберите фильм в списке, чтобы изменить его."));
+    connect(&m_transfer, &Transfer::progress, m_progress, &QProgressBar::setValue);
+    connect(&m_transfer, &QThread::finished, this, [this] {
+        m_busy = false;
+        m_progress->hide();
+        if (!failed(m_transfer.error())) {
+            refresh();
+            notify("Готово. Каталог сохранён");
+        }
     });
-
-    connect(addButton, &QPushButton::clicked, this, &MainWindow::addFilm);
-    connect(editButton, &QPushButton::clicked, this, &MainWindow::editFilm);
-    connect(m_list, &QListWidget::currentRowChanged, this, &MainWindow::showFilm);
-    QList<Film> films;
-    const QString loadError = FilmStorage::load(films);
-    m_canSave = loadError.isEmpty();
-    if (m_canSave) {
-        for (const Film &film : films)
-            m_catalog->addFilm(film);
-    } else {
-        autosaveAction->setChecked(false);
-        autosaveAction->setEnabled(false);
-    }
-
-    m_saveTimer.setSingleShot(true);
-    m_saveTimer.setInterval(800);
-    setAutosave(autosaveAction->isChecked());
-    connect(m_catalog, &Catalog::changed, this, [this] {
-        refreshList();
-        m_dirty = true;
-        if (m_saveConnection)
-            m_saveTimer.start();
-    });
-    connect(m_catalog, &Catalog::errorOccurred, this, [this](const QString &message) {
-        statusBar()->showMessage(message);
-    });
-    refreshList();
-    clearForm();
-    if (!m_canSave) {
-        statusBar()->showMessage(QStringLiteral("Не удалось открыть каталог. Исходный файл сохранён. ")
-                                 + loadError);
-    }
+    refresh();
+    Library::log("Запуск");
 }
 
-Film MainWindow::formFilm() const
+// Загружаем все строки, чтобы фильтр видел записи за первой страницей.
+void MainWindow::refresh(QString id)
 {
-    return {m_title->text(), m_year->value(), m_genre->text(), m_rating->value()};
-}
-
-void MainWindow::clearForm()
-{
-    m_list->setCurrentRow(-1);
-    m_title->clear();
-    m_year->setValue(2026);
+    if (!m_model.select()) {
+        failed(m_model.lastError().text());
+        return;
+    }
+    while (m_model.canFetchMore())
+        m_model.fetchMore();
+    QMap<QString, int> counts;
+    for (int row = 0; row < m_model.rowCount(); ++row)
+        ++counts[m_model.index(row, Genre).data().toString()];
+    m_chart->setCounts(counts);
+    QString genre = m_genre->currentText();
+    QSignalBlocker block(m_genre);
     m_genre->clear();
-    m_rating->setValue(0);
-    m_title->setFocus();
+    m_genre->addItem("Все жанры");
+    m_genre->addItems(counts.keys());
+    m_genre->setCurrentText(genre);
+    filter();
+    if (!id.isEmpty()) {
+        for (int i = 0; i < m_filter.rowCount(); ++i)
+            if (m_filter.index(i, Id).data().toString() == id)
+                m_table->selectRow(i);
+    }
 }
 
-void MainWindow::showFilm(int row)
+void MainWindow::filter()
 {
-    if (row < 0 || row >= m_catalog->films().size())
+    m_filter.search(m_search->text(), m_genre->currentIndex() > 0 ? m_genre->currentText() : "",
+                    m_status->currentIndex() > 0 ? m_status->currentText() : "");
+    m_count->setText(QString("На экране %1 из %2").arg(m_filter.rowCount()).arg(m_model.rowCount()));
+    if (m_filter.rowCount())
+        m_table->selectRow(0);
+    details();
+}
+
+// Номер строки после сортировки может отличаться от номера строки модели.
+QJsonObject MainWindow::current() const
+{
+    auto index = m_filter.mapToSource(m_table->currentIndex());
+    return index.isValid() ? Library::object(m_model.record(index.row())) : QJsonObject{};
+}
+
+void MainWindow::details()
+{
+    auto film = current();
+    for (auto action : {m_edit, m_remove, m_share})
+        action->setEnabled(!film.isEmpty());
+    QPixmap cover;
+    if (!cover.loadFromData(QByteArray::fromBase64(film.value("poster").toString().toLatin1())))
+        cover.load(":/images/cover.svg");
+    m_cover->setPixmap(cover.scaled(260, 230, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    QString title = film.value("title").toString("Нет фильмов");
+    m_title->setText(m_title->fontMetrics().elidedText(title, Qt::ElideRight, 270));
+    m_title->setToolTip(title);
+    m_meta->setText(film.isEmpty() ? "" : QString("%1   •   %2 / 10   •   %3")
+        .arg(film.value("year").toInt()).arg(film.value("rating").toDouble())
+        .arg(film.value("status").toString()));
+    m_notes->setText(film.isEmpty() ? "Добавьте фильм или измените фильтры." :
+                     film.value("description").toString());
+    statusBar()->showMessage(m_model.rowCount() ? "Изменения сохраняются автоматически" :
+                             "Начните с кнопки «Добавить фильм»");
+}
+
+void MainWindow::edit(bool adding)
+{
+    if (m_busy || (!adding && current().isEmpty()))
         return;
-
-    const Film &film = m_catalog->films()[row];
-    m_title->setText(film.title);
-    m_year->setValue(film.year);
-    m_genre->setText(film.genre);
-    m_rating->setValue(film.rating);
-}
-
-void MainWindow::addFilm()
-{
-    if (m_catalog->addFilm(formFilm()))
-        clearForm();
-}
-
-void MainWindow::editFilm()
-{
-    const int row = m_list->currentRow();
-    if (m_catalog->editFilm(row, formFilm()))
-        m_list->setCurrentRow(row);
-}
-
-void MainWindow::removeFilm()
-{
-    const int row = m_list->currentRow();
-    if (row < 0) {
-        statusBar()->showMessage(QStringLiteral("Выберите фильм для удаления."));
+    Editor dialog(adding ? QJsonObject{} : current(), this);
+    if (dialog.exec() != QDialog::Accepted)
         return;
-    }
-    const auto answer = QMessageBox::question(this, QStringLiteral("Удаление фильма"),
-                                               QStringLiteral("Удалить выбранный фильм?"));
-    if (answer == QMessageBox::Yes && m_catalog->removeFilm(row))
-        clearForm();
-}
-
-void MainWindow::refreshList()
-{
-    m_list->clear();
-    for (const Film &film : m_catalog->films()) {
-        m_list->addItem(QStringLiteral("%1 (%2) · %3 · %4/10")
-                        .arg(film.title).arg(film.year).arg(film.genre).arg(film.rating));
-    }
-    statusBar()->showMessage(QStringLiteral("Фильмов в каталоге: %1").arg(m_list->count()));
-}
-
-void MainWindow::setAutosave(bool enabled)
-{
-    // У таймера остаётся только один обработчик, даже если режим переключали много раз.
-    disconnect(m_saveConnection);
-    m_saveConnection = {};
-    m_saveTimer.stop();
-    if (enabled && m_canSave) {
-        m_saveConnection = connect(&m_saveTimer, &QTimer::timeout, this, [this] {
-            saveCatalog();
-        });
-        if (m_dirty)
-            m_saveTimer.start();
+    auto film = dialog.resultFilm();
+    if (adding)
+        film["id"] = QUuid::createUuid().toString();
+    if (!failed(write(m_model.database(), {film}))) {
+        m_search->clear();
+        m_genre->setCurrentIndex(0);
+        m_status->setCurrentIndex(0);
+        refresh(film.value("id").toString());
+        notify(adding ? "Фильм добавлен" : "Изменения сохранены");
     }
 }
 
-bool MainWindow::saveCatalog()
+void MainWindow::erase()
 {
-    if (!m_canSave) {
-        statusBar()->showMessage(QStringLiteral("Сохранение отключено. Сначала исправьте файл каталога."));
+    auto film = current();
+    if (m_busy || film.isEmpty())
+        return;
+    if (QMessageBox::question(this, "Удаление", "Удалить фильм «" +
+            film.value("title").toString().toHtmlEscaped() + "»?", QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No) == QMessageBox::Yes &&
+        !failed(Library::remove(m_model.database(), film.value("id").toString()))) {
+        refresh();
+        notify("Фильм удалён");
+    }
+}
+
+void MainWindow::share()
+{
+    bool ok;
+    int port = QInputDialog::getInt(this, "Передача фильма", "Порт TCP второго окна", 1024, 1, 65535, 1, &ok);
+    if (ok && !current().isEmpty())
+        m_exchange.send(port, current());
+}
+
+void MainWindow::transfer(bool exporting, QString path)
+{
+    if (m_busy)
+        return;
+    if (path.isEmpty())
+        path = exporting ? QFileDialog::getSaveFileName(this, "Сохранить копию", "films.json", "JSON (*.json)")
+                         : QFileDialog::getOpenFileName(this, "Импорт", {}, "JSON (*.json)");
+    if (path.isEmpty())
+        return;
+    m_busy = true;
+    Library::log(exporting ? "Экспорт JSON" : "Импорт JSON");
+    m_progress->setValue(0);
+    m_progress->show();
+    m_transfer.begin(path, exporting);
+}
+
+void MainWindow::notify(QString text)
+{
+    Library::log(text);
+    m_animation->stop();
+    m_toast->setText(text);
+    m_toast->adjustSize();
+    m_toast->move((width() - m_toast->width()) / 2, height() - 92);
+    m_toast->show();
+    m_toast->raise();
+    m_animation->start();
+}
+
+bool MainWindow::failed(QString error)
+{
+    if (error.isEmpty())
         return false;
-    }
-    if (!m_dirty)
-        return true;
-
-    const QString error = FilmStorage::save(m_catalog->films());
-    if (!error.isEmpty()) {
-        statusBar()->showMessage(QStringLiteral("Ошибка сохранения. ") + error);
-        return false;
-    }
-
-    m_dirty = false;
-    m_saveTimer.stop();
-    statusBar()->showMessage(QStringLiteral("Каталог сохранён"));
+    Library::log(error);
+    QMessageBox::warning(this, "Медиатека", error);
     return true;
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    if (m_dirty && !saveCatalog()) {
-        const auto answer = QMessageBox::question(this, QStringLiteral("Каталог не сохранён"),
-                                                   QStringLiteral("Закрыть окно без сохранения?"),
-                                                   QMessageBox::Yes | QMessageBox::No,
-                                                   QMessageBox::No);
-        if (answer != QMessageBox::Yes) {
-            event->ignore();
-            return;
-        }
+    if (m_busy) {
+        event->ignore();
+        notify("Дождитесь завершения операции");
+        return;
     }
-    QMainWindow::closeEvent(event);
+    QSettings().setValue("geometry", saveGeometry());
+    Library::log("Закрытие");
+    event->accept();
 }

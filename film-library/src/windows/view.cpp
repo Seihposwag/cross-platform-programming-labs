@@ -22,6 +22,7 @@ void MainWindow::buildView()
     m_search = new QLineEdit(root);
     m_search->setPlaceholderText("Поиск по названию     Ctrl+F");
     m_search->setClearButtonEnabled(true);
+    m_search->setAlignment(Qt::AlignLeft);
     m_genre = new QComboBox(root);
     m_genre->setMaximumWidth(185);
     m_status = new QComboBox(root);

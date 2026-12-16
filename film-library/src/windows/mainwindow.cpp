@@ -96,7 +96,7 @@ void MainWindow::details()
     QString title = film.value("title").toString("Нет фильмов");
     m_title->setText(m_title->fontMetrics().elidedText(title, Qt::ElideRight, 270));
     m_title->setToolTip(title);
-    m_meta->setText(film.isEmpty() ? "" : QString("%1   •   %2 / 10   •   %3")
+    m_meta->setText(film.isEmpty() ? "" : QString("%1  •  %2/10  •  %3")
         .arg(film.value("year").toInt()).arg(film.value("rating").toDouble())
         .arg(film.value("status").toString()));
     m_notes->setText(film.isEmpty() ? "Добавьте фильм или измените фильтры." :

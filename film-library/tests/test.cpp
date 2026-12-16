@@ -71,6 +71,7 @@ private slots:
         QCOMPARE(w.m_filter.rowCount(), 8);
         w.refresh("demo-0");
         QCOMPARE(w.current().value("id").toString(), "demo-0");
+        w.m_table->setFocus();
         shot(w, "library");
         Editor editor(w.current(), &w);
         editor.show();
@@ -95,6 +96,15 @@ private slots:
         w.theme(true);
         w.resize(1080, 715);
         shot(w, "dark");
+        for (int i = 0; i < 50; ++i)
+            w.m_table->selectRow(i % 8);
+        QTimer::singleShot(100, &w, [&] {
+            auto box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (box)
+                box->done(QMessageBox::No);
+        });
+        w.erase();
+        QCOMPARE(w.m_filter.rowCount(), 8);
         w.close();
     }
 

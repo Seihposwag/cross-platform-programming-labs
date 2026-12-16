@@ -108,6 +108,39 @@ private slots:
         w.close();
     }
 
+    // Проходим форму так же, как при добавлении и правке с клавиатуры.
+    void actions()
+    {
+        MainWindow w;
+        w.show();
+        auto fill = [] {
+            auto dialog = QApplication::activeModalWidget();
+            auto fields = dialog->findChildren<QLineEdit *>(QString(), Qt::FindDirectChildrenOnly);
+            fields.at(0)->setText("Новый фильм");
+            fields.at(1)->setText("Комедия");
+            dialog->findChild<QPushButton *>("primary")->click();
+        };
+        QTimer::singleShot(100, &w, fill);
+        w.edit(true);
+        QCOMPARE(w.m_filter.rowCount(), 9);
+        QCOMPARE(w.current().value("title").toString(), "Новый фильм");
+        QTimer::singleShot(100, &w, [] {
+            auto dialog = QApplication::activeModalWidget();
+            dialog->findChild<QSpinBox *>()->setValue(2007);
+            dialog->findChild<QPushButton *>("primary")->click();
+        });
+        w.edit(false);
+        QCOMPARE(w.current().value("year").toInt(), 2007);
+        QTimer::singleShot(100, &w, [] {
+            auto box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (box)
+                box->button(QMessageBox::Yes)->click();
+        });
+        w.erase();
+        QCOMPARE(w.m_filter.rowCount(), 8);
+        w.close();
+    }
+
     void background()
     {
         Transfer task;
@@ -149,6 +182,35 @@ private slots:
         QVERIFY(spy.wait(20000));
         QCOMPARE(spy.first().last().toString(), QString());
         QVERIFY(!spy.first().first().toJsonArray().isEmpty());
+    }
+
+    // Проверяем, что при импорте работает цикл событий главного потока.
+    void largeFile()
+    {
+        QJsonArray rows;
+        auto row = m_rows.first().toObject();
+        for (int i = 0; i < 10000; ++i) {
+            row["id"] = QString::number(i);
+            rows.append(row);
+        }
+        QFile file(m_temp.filePath("large.json"));
+        QVERIFY(file.open(QFile::WriteOnly));
+        file.write(QJsonDocument(rows).toJson());
+        file.close();
+        Transfer task;
+        QSignalSpy progress(&task, &Transfer::progress);
+        int ticks = 0;
+        QTimer timer;
+        connect(&timer, &QTimer::timeout, this, [&ticks] { ++ticks; });
+        timer.start(1);
+        task.begin(file.fileName(), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!task.isRunning(), 30000);
+        QVERIFY(task.error().isEmpty());
+        QVERIFY(ticks > 0);
+        QVERIFY(progress.count() >= 100);
+        QSqlQuery query("SELECT COUNT(*) FROM films", m_db);
+        QVERIFY(query.next());
+        QCOMPARE(query.value(0).toInt(), 10008);
     }
 
     void cleanupTestCase()

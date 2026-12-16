@@ -1,0 +1,5 @@
+QT += widgets concurrent
+CONFIG += c++17
+TARGET = FileParserDemo
+SOURCES += main.cpp fileparser.cpp mainwindow.cpp
+HEADERS += fileparser.h mainwindow.h

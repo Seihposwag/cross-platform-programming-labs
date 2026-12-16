@@ -99,6 +99,7 @@ void MainWindow::details()
     m_meta->setText(film.isEmpty() ? "" : QString("%1  •  %2/10  •  %3")
         .arg(film.value("year").toInt()).arg(film.value("rating").toDouble())
         .arg(film.value("status").toString()));
+    m_notes->setToolTip(film.value("description").toString().toHtmlEscaped());
     m_notes->setText(film.isEmpty() ? "Добавьте фильм или измените фильтры." :
                      film.value("description").toString());
     statusBar()->showMessage(m_model.rowCount() ? "Изменения сохраняются автоматически" :
@@ -155,8 +156,13 @@ void MainWindow::transfer(bool exporting, QString path)
                          : QFileDialog::getOpenFileName(this, "Импорт", {}, "JSON (*.json)");
     if (path.isEmpty())
         return;
+    if (exporting && QFileInfo(path).absoluteFilePath() == m_model.database().databaseName()) {
+        failed("Нельзя заменять рабочую базу файлом JSON");
+        return;
+    }
     m_busy = true;
     Library::log(exporting ? "Экспорт JSON" : "Импорт JSON");
+    m_progress->setRange(0, exporting ? 0 : 100);
     m_progress->setValue(0);
     m_progress->show();
     m_transfer.begin(path, exporting);

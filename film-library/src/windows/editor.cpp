@@ -12,11 +12,11 @@ Editor::Editor(QJsonObject film, QWidget *parent) : QDialog(parent), m_film(film
     m_online = new QPushButton("Найти в каталоге Studio Ghibli", this);
     m_title = new QLineEdit(film.value("title").toString(), this);
     m_year = new QSpinBox(this);
-    m_year->setRange(1888, 2100);
+    m_year->setRange(Film::FIRST_YEAR, Film::LAST_YEAR);
     m_year->setValue(film.value("year").toInt(QDate::currentDate().year()));
     m_genre = new QLineEdit(film.value("genre").toString(), this);
     m_rating = new QDoubleSpinBox(this);
-    m_rating->setRange(0, 10);
+    m_rating->setRange(0, Film::MAX_RATING);
     m_rating->setSingleStep(0.1);
     m_rating->setValue(film.value("rating").toDouble());
     m_status = new QComboBox(this);
@@ -38,6 +38,7 @@ Editor::Editor(QJsonObject film, QWidget *parent) : QDialog(parent), m_film(film
     auto buttons = new QDialogButtonBox(this);
     auto saveButton = buttons->addButton("Сохранить", QDialogButtonBox::AcceptRole);
     saveButton->setObjectName("primary");
+    saveButton->setStyleSheet("background: #ba2866; color: white;");
     saveButton->setShortcut(QKeySequence::Save);
     saveButton->setDefault(true);
     buttons->addButton("Отмена", QDialogButtonBox::RejectRole);

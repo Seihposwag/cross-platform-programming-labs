@@ -85,7 +85,8 @@ void MainWindow::buildView()
     auto opacity = new QGraphicsOpacityEffect(m_toast);
     m_toast->setGraphicsEffect(opacity);
     m_animation = new QPropertyAnimation(opacity, "opacity", this);
-    m_animation->setDuration(2500);
+    constexpr int FADE_MS = 2500;
+    m_animation->setDuration(FADE_MS);
     m_animation->setStartValue(0.);
     m_animation->setKeyValueAt(.1, 1.);
     m_animation->setKeyValueAt(.8, 1.);

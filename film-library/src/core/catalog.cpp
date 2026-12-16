@@ -11,11 +11,11 @@ QString Catalog::validationError(const Film &film)
 {
     if (film.title.trimmed().isEmpty())
         return QStringLiteral("Укажите название фильма.");
-    if (film.year < 1888 || film.year > 2100)
+    if (film.year < Film::FIRST_YEAR || film.year > Film::LAST_YEAR)
         return QStringLiteral("Год должен быть от 1888 до 2100.");
     if (film.genre.trimmed().isEmpty())
         return QStringLiteral("Укажите жанр.");
-    if (!std::isfinite(film.rating) || film.rating < 0 || film.rating > 10)
+    if (!std::isfinite(film.rating) || film.rating < 0 || film.rating > Film::MAX_RATING)
         return QStringLiteral("Рейтинг должен быть от 0 до 10.");
     return {};
 }

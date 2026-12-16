@@ -8,6 +8,9 @@
 // Основные поля фильма для проверки и консольного режима.
 struct Film
 {
+    static constexpr int FIRST_YEAR = 1888;
+    static constexpr int LAST_YEAR = 2100;
+    static constexpr int MAX_RATING = 10;
     QString title;
     int year;
     QString genre;

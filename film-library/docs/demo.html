@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>FilmLibrary · Защита проекта</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}html{scroll-snap-type:y mandatory;background:#fff2f7;color:#412538;font-family:"Segoe UI",sans-serif}
+body,h1,p{margin:0}section{display:grid;grid-template-columns:34% 62%;gap:4%;align-items:center;padding:4vw;width:100vw;height:100vh;scroll-snap-align:start;break-after:page}
+section:last-of-type{break-after:auto}small{font-size:1.3vw;color:#a62358;font-weight:600}h1{font-size:3.35vw;line-height:1.08;letter-spacing:-.12vw;margin:2.1vw 0;color:#a62358}
+p{font-size:1.7vw;line-height:1.37;margin:1.45vw 0}img{max-width:100%;max-height:80vh;justify-self:center;box-shadow:0 12px 40px #74274720}
+section:nth-of-type(4){background:#241624;color:#fff}section:nth-of-type(4) :is(small,h1){color:#ff9ac4}
+@media print{html{print-color-adjust:exact;scroll-snap-type:none}section{width:1280px;height:720px}}
+</style>
+<section><div><small>FilmLibrary　 /　 01</small><h1>FilmLibrary</h1><p>Личная медиатека фильмов</p><p>Светлакова Софья Андреевна<br>ПИЖ-б-о-24-1</p></div><img src="screenshots/library.png" alt="FilmLibrary"></section>
+<section><div><small>FilmLibrary　 /　 02</small><h1>Как выбрать фильм на вечер</h1><p>В коллекции два мультфильма. Один уже просмотрен.</p><p>Фильтры «Анимация» и «В планах» оставляют в списке только «Унесённые призраками».</p></div><img src="screenshots/filter.png" alt="Как выбрать фильм на вечер"></section>
+<section><div><small>FilmLibrary　 /　 03</small><h1>Карточка фильма</h1><p>Название, год и жанр можно ввести вручную или получить из каталога Studio Ghibli.</p><p>Зритель выбирает постер, ставит оценку и отмечает просмотр. Программа проверяет поля перед сохранением.</p></div><img src="screenshots/editor.png" alt="Карточка фильма"></section>
+<section><div><small>FilmLibrary　 /　 04</small><h1>Что уже посмотрели</h1><p>Сортировка по оценке выводит любимые фильмы наверх. На диаграмме видны самые частые жанры коллекции.</p><p>Таблица и диаграмма используют одну базу. При смене темы данные остаются прежними.</p></div><img src="screenshots/dark.png" alt="Что уже посмотрели"></section>
+<section><div><small>FilmLibrary　 /　 05</small><h1>Как перенести коллекцию</h1><p>SQLite сохраняет каждое подтверждённое изменение. Для переноса на другой компьютер достаточно одного файла JSON с постерами.</p><p>Второму профилю на этом компьютере можно передать один фильм по TCP. Получатель подтверждает запись.</p></div><img src="screenshots/library.png" alt="Как перенести коллекцию"></section>
+<section><div><small>FilmLibrary　 /　 06</small><h1>Проверка на двух системах</h1><p>В Windows 11 и Ubuntu 24.04 прошли все девять проверок QTest.</p><p>Во время импорта 10 000 записей таймер интерфейса продолжал работать. AddressSanitizer не обнаружил ошибок в автономных тестах.</p></div><img src="screenshots/linux.png" alt="Проверка на двух системах"></section>
+<script>
+document.onkeydown=e=>{
+  const delta={ArrowRight:1,ArrowLeft:-1," ":1}[e.key]
+  if(delta){e.preventDefault();scrollBy(0,innerHeight*delta)}
+}
+</script></html>

@@ -30,6 +30,8 @@ MainWindow::MainWindow() : m_exchange(this)
     connect(&m_transfer, &Transfer::progress, m_progress, &QProgressBar::setValue);
     connect(&m_transfer, &QThread::finished, this, [this] {
         m_busy = false;
+        menuBar()->setEnabled(true);
+        findChild<QToolBar *>()->setEnabled(true);
         m_progress->hide();
         if (!failed(m_transfer.error())) {
             refresh();
@@ -161,6 +163,8 @@ void MainWindow::transfer(bool exporting, QString path)
         return;
     }
     m_busy = true;
+    menuBar()->setEnabled(false);
+    findChild<QToolBar *>()->setEnabled(false);
     Library::log(exporting ? "Экспорт JSON" : "Импорт JSON");
     m_progress->setRange(0, exporting ? 0 : 100);
     m_progress->setValue(0);

@@ -84,6 +84,8 @@ private slots:
         w.m_status->setCurrentIndex(1);
         QCOMPARE(w.m_filter.rowCount(), 1);
         shot(w, "filter");
+        w.m_search->setText("Унес");
+        QCOMPARE(w.m_filter.rowCount(), 1);
         w.m_search->setText("абвгд");
         QVERIFY(w.current().isEmpty());
         QVERIFY(!w.m_remove->isEnabled());
@@ -189,6 +191,7 @@ private slots:
     {
         QJsonArray rows;
         auto row = m_rows.first().toObject();
+        row.remove("poster");
         for (int i = 0; i < 10000; ++i) {
             row["id"] = QString::number(i);
             rows.append(row);

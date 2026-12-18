@@ -14,6 +14,7 @@ const QStringList columns={"time","from","to","amount","result","source"};
 bool valid(const QStringList &row)
 {
     if(row.size()!=6||!QDateTime::fromString(row[0],Qt::ISODateWithMs).isValid()||row[1].size()!=3||row[2].size()!=3||row[5].isEmpty())return false;
+    for(const auto &field:row)if(field.contains(',')||field.contains('\n')||field.contains('\r'))return false;
     bool a=false,b=false;
     double amount=row[3].toDouble(&a),result=row[4].toDouble(&b);
     return a&&b&&std::isfinite(amount)&&std::isfinite(result)&&amount>=0&&result>=0;

@@ -1,5 +1,6 @@
 #include "ratesdata.h"
 #include <cmath>
+#include <QTimeZone>
 
 bool RateTable::parse(const QJsonObject &object,QString &error)
 {
@@ -18,7 +19,7 @@ bool RateTable::parse(const QJsonObject &object,QString &error)
         error=QStringLiteral("Нет корректного базового курса");return false;
     }
     base=code;
-    updated=QDateTime::fromSecsSinceEpoch(object.value("time_last_update_unix").toInteger(),Qt::UTC);
+    updated=QDateTime::fromSecsSinceEpoch(object.value("time_last_update_unix").toInteger(),QTimeZone::UTC);
     rates=parsed;return true;
 }
 double RateTable::convert(double amount,const QString &from,const QString &to) const

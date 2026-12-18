@@ -66,7 +66,8 @@ void WeatherClient::finished(QNetworkReply *reply,bool forecast)
     if(reply!=m_pending)return;
     m_pending=nullptr;
     int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    QByteArray bytes=reply->readAll();
+    QByteArray bytes;
+    if(reply->isOpen())bytes=reply->readAll();
     emit logLine(QStringLiteral("[HTTP] код %1").arg(status));
     if(reply->error()!=QNetworkReply::NoError||status!=200){
         QJsonObject body;QString apiError;

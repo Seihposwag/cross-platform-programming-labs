@@ -20,7 +20,7 @@ bool Place::parse(const QJsonObject &root,Place &place,QString &error)
 bool WeatherData::parse(const QJsonObject &root,const Place &place,WeatherData &data,QString &error)
 {
     auto current=root.value("current").toObject();
-    for(const QString &key:{"temperature_2m","apparent_temperature","relative_humidity_2m","pressure_msl","wind_speed_10m","weather_code"}){
+    for(const QString key:{"temperature_2m","apparent_temperature","relative_humidity_2m","pressure_msl","wind_speed_10m","weather_code"}){
         if(!current.value(key).isDouble()){
             error=QStringLiteral("Нет числового поля %1").arg(key);return false;
         }

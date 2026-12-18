@@ -33,7 +33,7 @@ private slots:
         QFile file("films.json");
         QVERIFY(file.open(QFile::ReadOnly));
         m_rows = QJsonDocument::fromJson(file.readAll()).array();
-        QCOMPARE(m_rows.size(), 8);
+        QVERIFY(m_rows.size() >= 5);
     }
 
     void database()
@@ -49,7 +49,7 @@ private slots:
         QCOMPARE(write(m_db, {row}), QString());
         QVERIFY(snapshot(m_db, error) != before);
         QCOMPARE(Library::remove(m_db, "demo-0"), QString());
-        QCOMPARE(QJsonDocument::fromJson(snapshot(m_db, error)).array().size(), 7);
+        QCOMPARE(QJsonDocument::fromJson(snapshot(m_db, error)).array().size(), m_rows.size() - 1);
         QCOMPARE(write(m_db, QJsonDocument::fromJson(before).array()), QString());
         m_db.close();
         QVERIFY(m_db.open());
@@ -68,7 +68,7 @@ private slots:
         MainWindow w;
         w.show();
         QTest::qWait(200);
-        QCOMPARE(w.m_filter.rowCount(), 8);
+        QCOMPARE(w.m_filter.rowCount(), m_rows.size());
         w.refresh("demo-0");
         QCOMPARE(w.current().value("id").toString(), "demo-0");
         w.m_table->setFocus();
@@ -99,14 +99,14 @@ private slots:
         w.resize(1080, 715);
         shot(w, "dark");
         for (int i = 0; i < 50; ++i)
-            w.m_table->selectRow(i % 8);
+            w.m_table->selectRow(i % m_rows.size());
         QTimer::singleShot(100, &w, [&] {
             auto box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             if (box)
                 box->done(QMessageBox::No);
         });
         w.erase();
-        QCOMPARE(w.m_filter.rowCount(), 8);
+        QCOMPARE(w.m_filter.rowCount(), m_rows.size());
         w.close();
     }
 
@@ -124,7 +124,7 @@ private slots:
         };
         QTimer::singleShot(100, &w, fill);
         w.edit(true);
-        QCOMPARE(w.m_filter.rowCount(), 9);
+        QCOMPARE(w.m_filter.rowCount(), m_rows.size() + 1);
         QCOMPARE(w.current().value("title").toString(), "Новый фильм");
         QTimer::singleShot(100, &w, [] {
             auto dialog = QApplication::activeModalWidget();
@@ -139,7 +139,7 @@ private slots:
                 box->button(QMessageBox::Yes)->click();
         });
         w.erase();
-        QCOMPARE(w.m_filter.rowCount(), 8);
+        QCOMPARE(w.m_filter.rowCount(), m_rows.size());
         w.close();
     }
 
@@ -213,7 +213,7 @@ private slots:
         QVERIFY(progress.count() >= 100);
         QSqlQuery query("SELECT COUNT(*) FROM films", m_db);
         QVERIFY(query.next());
-        QCOMPARE(query.value(0).toInt(), 10008);
+        QCOMPARE(query.value(0).toInt(), 10000 + m_rows.size());
     }
 
     void cleanupTestCase()

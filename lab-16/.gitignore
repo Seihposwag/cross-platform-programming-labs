@@ -1,0 +1,17 @@
+build*/
+dist/
+env.bat
+.qtcreator/
+*.user*
+CMakeFiles/
+CMakeCache.txt
+*.exe
+*.dll
+*.so*
+*.o
+*.a
+*.obj
+*.zip
+*.tar.gz
+*.AppImage
+_CPack_Packages/

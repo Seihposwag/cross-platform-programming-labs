@@ -20,8 +20,13 @@ for plugin in platforms/libqxcb.so sqldrivers/libqsqlite.so tls/libqopensslbacke
 done
 export APPIMAGE_EXTRACT_AND_RUN=1
 linuxdeploy --appdir "$stage" --executable "$out/bin/DeployDemo" \
-    --deploy-deps-only "$stage/usr/plugins" --desktop-file packaging/DeployDemo.desktop \
+    --library "$(qtpaths6 --query QT_INSTALL_LIBS)/libQt6XcbQpa.so.6" \
+    --desktop-file packaging/DeployDemo.desktop \
     --icon-file icons/app.svg
 cp -a "$stage/usr/." "$out/"
 printf '[Paths]\nPrefix=..\nPlugins=plugins\n' > "$out/bin/qt.conf"
+# Каждый плагин ищет библиотеки относительно собственного каталога.
+for plugin in "$out"/plugins/*/*.so; do
+    patchelf --set-rpath '$ORIGIN/../../lib' "$plugin"
+done
 echo "Ready: $out/bin/DeployDemo"

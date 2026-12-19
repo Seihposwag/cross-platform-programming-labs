@@ -10,7 +10,7 @@ MainWindow::MainWindow()
 {
     setWindowTitle("DeployDemo · Проверка дистрибутива");
     setWindowIcon(QIcon(":/icons/app.svg"));
-    resize(920, 680);
+    resize(950, 770);
     setStyleSheet(R"(
         QWidget {background:#f3f7f8; color:#193442; font-size:14px}
         QLabel#title {font-size:23px; font-weight:bold}
@@ -44,7 +44,7 @@ MainWindow::MainWindow()
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     table->horizontalHeader()->setStretchLastSection(true);
     table->verticalHeader()->hide();
-    table->verticalHeader()->setMinimumSectionSize(35);
+    table->verticalHeader()->setMinimumSectionSize(32);
     table->setColumnWidth(0, 235);
     table->setShowGrid(false);
     table->setAlternatingRowColors(true);

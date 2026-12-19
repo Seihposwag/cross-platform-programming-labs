@@ -15,3 +15,5 @@ CMakeCache.txt
 *.tar.gz
 *.AppImage
 _CPack_Packages/
+report.png
+about.png

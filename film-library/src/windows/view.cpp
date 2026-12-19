@@ -27,6 +27,7 @@ void MainWindow::buildView()
     m_genre->setMaximumWidth(185);
     m_status = new QComboBox(root);
     m_status->addItems({"Все статусы", "В планах", "Просмотрено"});
+    filters->addWidget(new QLabel("Поиск", root));
     filters->addWidget(m_search, 1);
     filters->addWidget(m_genre);
     filters->addWidget(m_status);
@@ -112,6 +113,7 @@ void MainWindow::theme(bool dark)
         palette.setColor(role, card);
     for (auto role : {QPalette::Text, QPalette::WindowText, QPalette::ButtonText})
         palette.setColor(role, ink);
+    palette.setColor(QPalette::PlaceholderText, QColor(dark ? "#efbcd4" : "#915774"));
     palette.setColor(QPalette::Highlight, QColor("#b62a68"));
     palette.setColor(QPalette::HighlightedText, Qt::white);
     qApp->setPalette(palette);

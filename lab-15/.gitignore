@@ -1,0 +1,13 @@
+build*/
+debug/
+release/
+.qtcreator/
+*.user*
+*.o
+*.exe
+*.dll
+*.log*
+records.json
+Makefile*
+moc_*
+.qmake.stash

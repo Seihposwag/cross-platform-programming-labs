@@ -49,7 +49,9 @@ MainWindow::MainWindow(const QString &directory)
     };
     for (int i = 0; i < patterns.size(); ++i)
         fields[i]->setValidator(new QRegularExpressionValidator(QRegularExpression(patterns[i]), this));
-    fields[3]->setValidator(new QIntValidator(1, 120, this));
+    auto age = new QIntValidator(1, 120, this);
+    age->setLocale(QLocale::c());
+    fields[3]->setValidator(age);
     auto amount = new QDoubleValidator(0, 1000000, 2, this);
     amount->setNotation(QDoubleValidator::StandardNotation);
     QLocale locale = QLocale::c();
@@ -81,6 +83,9 @@ MainWindow::MainWindow(const QString &directory)
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     table->horizontalHeader()->setMinimumSectionSize(90);
+    table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
+    table->setColumnWidth(2, 158);
     table->setShowGrid(false);
     layout->addWidget(table, 1);
     summary = new QLabel(this);
@@ -253,18 +258,22 @@ void MainWindow::showLog()
     dialog.setWindowTitle("Журнал приложения");
     dialog.resize(940, 470);
     auto layout = new QVBoxLayout(&dialog);
-    auto pathLabel = new QLabel(QDir::toNativeSeparators(Logger::filePath()), &dialog);
+    QString logPath = Logger::filePath();
+    logPath.replace(QDir::homePath(), "~");
+    auto pathLabel = new QLabel(QDir::toNativeSeparators(logPath), &dialog);
+    pathLabel->setToolTip(QDir::toNativeSeparators(Logger::filePath()));
     pathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(pathLabel);
     auto view = new QPlainTextEdit(&dialog);
     view->setReadOnly(true);
     QFile file(Logger::filePath());
     if (file.open(QFile::ReadOnly))
-        view->setPlainText(QString::fromUtf8(file.readAll()));
+        view->setPlainText(QString::fromUtf8(file.readAll()).replace(QDir::homePath(), "~"));
     else
         report(file.errorString(), true);
     layout->addWidget(view);
-    view->moveCursor(QTextCursor::End);
+    view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    view->moveCursor(QTextCursor::Start);
     dialog.exec();
 }
 

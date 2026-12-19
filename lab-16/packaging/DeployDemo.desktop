@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DeployDemo
+Comment=Проверка дистрибутива Qt
+Exec=DeployDemo
+Icon=app
+Categories=Development;
+Terminal=false

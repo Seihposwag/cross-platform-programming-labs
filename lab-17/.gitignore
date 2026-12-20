@@ -1,0 +1,12 @@
+build*/
+dist/
+env.bat
+*.exe
+*.dll
+*.o
+*.user*
+.qtcreator/
+moc_*
+qrc_*
+Makefile*
+.qmake.stash

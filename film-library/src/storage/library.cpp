@@ -7,11 +7,44 @@ QString Library::folder()
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 }
 
+// Пишем только сообщения приложения. Сетевые данные и ключи в журнал не попадают.
+static void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    if (qstrcmp(context.category, "default") != 0)
+        return;
+    static QMutex mutex;
+    QMutexLocker lock(&mutex);
+    QString level = "INFO";
+    switch (type) {
+    case QtDebugMsg: level = "DEBUG"; break;
+    case QtWarningMsg: level = "WARNING"; break;
+    case QtCriticalMsg: level = "CRITICAL"; break;
+    case QtFatalMsg: level = "FATAL"; break;
+    default: break;
+    }
+    QString line = QString("%1 [%2] %3 (%4:%5)\n")
+        .arg(QDateTime::currentDateTime().toString(Qt::ISODate), level, message,
+             QFileInfo(QString::fromUtf8(context.file ? context.file : "")).fileName())
+        .arg(context.line);
+    QFile file(Library::folder() + "/log.txt");
+    if (file.open(QFile::Append)) {
+        file.write(line.toUtf8());
+        file.flush();
+    }
+#ifdef Q_OS_LINUX
+    fprintf(stderr, "%s", line.toUtf8().constData());
+#endif
+}
+
+void Library::installLogger()
+{
+    if (!folder().isEmpty() && QDir().mkpath(folder()))
+        qInstallMessageHandler(logMessage);
+}
+
 void Library::log(QString action)
 {
-    QFile file(folder() + "/log.txt");
-    if (file.open(QFile::Append))
-        file.write((QDateTime::currentDateTime().toString(Qt::ISODate) + " " + action + "\n").toUtf8());
+    qInfo().noquote() << action;
 }
 
 // WAL разрешает чтение во время фонового импорта.

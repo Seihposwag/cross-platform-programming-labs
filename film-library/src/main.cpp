@@ -18,13 +18,18 @@ int main(int argc, char *argv[])
     app.setStyle("Fusion");
     if (app.arguments().contains("--guest"))
         app.setApplicationName("FilmLibraryGuest");
+    Library::installLogger();
+    qDebug() << "Qt" << qVersion() << QSysInfo::prettyProductName();
     auto db = QSqlDatabase::addDatabase("QSQLITE");
     QString error = Library::open(db);
     if (!error.isEmpty()) {
+        qCritical() << "Не удалось открыть SQLite";
         QMessageBox::critical(nullptr, "SQLite", error);
         return 1;
     }
     MainWindow window;
     window.show();
-    return app.exec();
+    int result = app.exec();
+    qInstallMessageHandler(nullptr);
+    return result;
 }

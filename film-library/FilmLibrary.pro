@@ -7,3 +7,5 @@ HEADERS += $$files($$PWD/src/*.h, true)
 RESOURCES += resources/resources.qrc
 
 win32:LIBS += -ladvapi32
+
+DEFINES += QT_MESSAGELOGCONTEXT

@@ -21,6 +21,9 @@ Editor::Editor(QJsonObject film, QWidget *parent) : QDialog(parent), m_film(film
     m_rating->setRange(0, Film::MAX_RATING);
     m_rating->setSingleStep(0.1);
     m_rating->setValue(film.value("rating").toDouble());
+    const QRegularExpression textRule(R"([^\p{Cc}]*\S[^\p{Cc}]*)");
+    for (auto field : {m_title, m_genre})
+        field->setValidator(new QRegularExpressionValidator(textRule, field));
     m_status = new QComboBox(this);
     styleChoice(m_status);
     m_status->addItems({"В планах", "Просмотрено"});
@@ -173,8 +176,14 @@ void Editor::chooseFilm(QJsonArray films, int pages, QString error)
 void Editor::save()
 {
     Film film{m_title->text().trimmed(), m_year->value(), m_genre->text().trimmed(), m_rating->value()};
+    Q_ASSERT(m_title && m_genre && m_year && m_rating);
     QString error = Catalog::validationError(film);
+    if (error.isEmpty() && (!m_title->hasAcceptableInput() || !m_genre->hasAcceptableInput()))
+        error = "Проверьте название и жанр";
+    if (!m_year->hasAcceptableInput() || !m_rating->hasAcceptableInput())
+        error = "Проверьте год и оценку";
     if (!error.isEmpty()) {
+        qWarning().noquote() << error;
         QMessageBox::warning(this, "Проверьте поля", error);
         return;
     }

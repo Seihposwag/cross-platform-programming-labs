@@ -9,6 +9,7 @@ MainWindow::MainWindow() : m_exchange(this)
     setWindowIcon(QIcon(":/icons/heart.svg"));
     resize(1160, 770);
     restoreGeometry(QSettings().value("geometry").toByteArray());
+    Q_ASSERT_X(m_model.database().isOpen(), "MainWindow", "SQLite connection required");
     m_model.setTable("films");
     QStringList headers{"ID", "Название", "Год", "Жанр", "Оценка", "Статус"};
     for (int i = 0; i < headers.size(); ++i)
@@ -188,7 +189,7 @@ bool MainWindow::failed(QString error)
 {
     if (error.isEmpty())
         return false;
-    Library::log(error);
+    qWarning().noquote() << error;
     QMessageBox::warning(this, "Медиатека", error);
     return true;
 }

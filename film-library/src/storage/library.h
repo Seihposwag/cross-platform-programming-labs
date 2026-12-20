@@ -11,5 +11,6 @@ QString write(QSqlDatabase db, QJsonArray rows, std::function<void(int)> progres
 QString remove(QSqlDatabase db, QString id);
 QJsonObject object(QSqlRecord row);
 QByteArray snapshot(QSqlDatabase db, QString &error);
+void installLogger();
 void log(QString action);
 }

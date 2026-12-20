@@ -1,3 +1,4 @@
+#include "systeminfo.h"
 #include "keydialog.h"
 #include "widgets/choice.h"
 #include "mainwindow.h"
@@ -57,6 +58,10 @@ void MainWindow::buildMenu()
     connect(dark, &QAction::toggled, this, &MainWindow::theme);
     theme(dark->isChecked());
     view->addAction("Обновить", this, [this] { refresh(); });
+    help->addAction("Диагностика", this, [this] {
+        SystemInfo info(this);
+        info.exec();
+    });
     help->addAction("О программе", this, [this] {
         QMessageBox::about(this, "HalaKittyFilms", "Личная медиатека фильмов • 1.1\n"
             "Двойной щелчок открывает карточку. Изменения сохраняются в SQLite.\n"

@@ -1,3 +1,4 @@
+#include "windows/systeminfo.h"
 #include "windows/keydialog.h"
 #include <QtTest>
 #include "windows/mainwindow.h"
@@ -79,7 +80,14 @@ private slots:
         menu->popup(w.mapToGlobal(QPoint(50, 40)));
         QTest::qWait(60);
         QVERIFY(!menu->mask().isEmpty());
+        for (auto action : menu->actions())
+            QVERIFY(action->icon().isNull() || !action->isIconVisibleInMenu());
+        shot(*menu, "menu");
         menu->hide();
+        SystemInfo info(&w);
+        info.show();
+        shot(info, "system");
+        info.close();
         w.refresh("demo-0");
         QCOMPARE(w.current().value("id").toString(), "demo-0");
         w.m_table->setFocus();
@@ -87,6 +95,12 @@ private slots:
         Editor editor(w.current(), &w);
         editor.show();
         shot(editor, "editor");
+        auto title = editor.findChild<QLineEdit *>(QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(title);
+        title->setText("   ");
+        QVERIFY(!title->hasAcceptableInput());
+        title->setText("Ёлки 2");
+        QVERIFY(title->hasAcceptableInput());
         editor.close();
         w.m_search->setText("АМЕЛИ");
         QCOMPARE(w.m_filter.rowCount(), 1);

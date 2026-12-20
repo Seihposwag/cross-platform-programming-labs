@@ -41,5 +41,8 @@ private:
     Chart *m_chart;
     QPropertyAnimation *m_animation;
     QAction *m_edit, *m_remove, *m_share;
+#ifdef Q_OS_WIN
+    QSystemTrayIcon *m_tray = nullptr;
+#endif
     bool m_busy = false;
 };

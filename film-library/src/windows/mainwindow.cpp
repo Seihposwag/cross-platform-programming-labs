@@ -17,6 +17,20 @@ MainWindow::MainWindow() : m_exchange(this)
     m_filter.setSourceModel(&m_model);
     buildView();
     buildMenu();
+#ifdef Q_OS_WIN
+    if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        m_tray = new QSystemTrayIcon(windowIcon(), this);
+        m_tray->setToolTip("HalaKittyFilms");
+        connect(m_tray, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
+            if (reason == QSystemTrayIcon::Trigger) {
+                showNormal();
+                raise();
+                activateWindow();
+            }
+        });
+        m_tray->show();
+    }
+#endif
     statusBar()->addPermanentWidget(new QLabel(
         QString("SQLite   •   TCP %1").arg(m_exchange.serverPort()), this));
     connect(&m_exchange, &Exchange::message, this, &MainWindow::notify);
@@ -37,6 +51,10 @@ MainWindow::MainWindow() : m_exchange(this)
         if (!failed(m_transfer.error())) {
             refresh();
             notify("Готово. Каталог сохранён");
+#ifdef Q_OS_WIN
+            if (m_tray && QSystemTrayIcon::supportsMessages())
+                m_tray->showMessage("HalaKittyFilms", "Обработка файла завершена");
+#endif
         }
     });
     refresh();

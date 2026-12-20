@@ -1,6 +1,6 @@
 #pragma once
 #include <QtWidgets>
-#include "api/ghibli.h"
+#include "api/kinopoisk.h"
 
 // Одна форма для нового фильма и изменения существующей карточки.
 class Editor : public QDialog
@@ -12,7 +12,11 @@ public:
 private:
     void save();
     void choosePoster();
-    void chooseFilm(QJsonArray films, QString error);
+    void chooseFilm(QJsonArray films, int pages, QString error);
+    void search(int page);
+    void attachPoster(QImage image, QString label);
+    QString m_query;
+    int m_page = 1;
     QJsonObject m_film;
     QLineEdit *m_title, *m_genre;
     QSpinBox *m_year;
@@ -20,5 +24,5 @@ private:
     QComboBox *m_status;
     QTextEdit *m_notes;
     QPushButton *m_online, *m_poster;
-    Ghibli m_api;
+    Kinopoisk m_api;
 };

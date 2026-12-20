@@ -1,3 +1,4 @@
+#include "widgets/choice.h"
 #include "mainwindow.h"
 
 using namespace Library;
@@ -24,8 +25,10 @@ void MainWindow::buildView()
     m_search->setClearButtonEnabled(true);
     m_search->setAlignment(Qt::AlignLeft);
     m_genre = new QComboBox(root);
+    styleChoice(m_genre);
     m_genre->setMaximumWidth(185);
     m_status = new QComboBox(root);
+    styleChoice(m_status);
     m_status->addItems({"Все статусы", "В планах", "Просмотрено"});
     filters->addWidget(new QLabel("Поиск", root));
     filters->addWidget(m_search, 1);
@@ -34,6 +37,7 @@ void MainWindow::buildView()
     grid->addLayout(filters, 1, 0);
 
     m_table = new QTableView(root);
+    new RoundedFrame(m_table, 14);
     m_table->setModel(&m_filter);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -49,18 +53,27 @@ void MainWindow::buildView()
     m_table->setColumnWidth(Genre, 130);
     m_table->setColumnWidth(Rating, 98);
     m_table->setColumnWidth(Status, 135);
+    m_table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_table->setMouseTracking(true);
     m_table->setSortingEnabled(true);
     m_table->sortByColumn(Title, Qt::AscendingOrder);
     grid->addWidget(m_table, 2, 0);
 
     auto card = new QFrame(root);
     card->setObjectName("card");
-    card->setFixedWidth(312);
+    auto scroll = new QScrollArea(root);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setFixedWidth(328);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidget(card);
     auto stack = new QVBoxLayout(card);
-    stack->setContentsMargins(18, 18, 18, 14);
+    stack->setContentsMargins(16, 16, 16, 14);
+    stack->setSpacing(9);
+    stack->setSizeConstraint(QLayout::SetMinimumSize);
     m_cover = new QLabel(card);
     m_cover->setAlignment(Qt::AlignCenter);
-    m_cover->setFixedHeight(230);
+    m_cover->setFixedHeight(206);
     m_title = new QLabel(card);
     m_title->setObjectName("title");
     m_meta = new QLabel(card);
@@ -68,6 +81,7 @@ void MainWindow::buildView()
     m_notes = new QLabel(card);
     m_notes->setWordWrap(true);
     m_notes->setAlignment(Qt::AlignTop);
+    m_notes->setMinimumHeight(72);
     m_notes->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     for (auto label : {m_cover, m_title, m_meta, m_notes}) {
         label->setTextFormat(Qt::PlainText);
@@ -77,7 +91,7 @@ void MainWindow::buildView()
     m_chart = new Chart(card);
     m_chart->setFixedHeight(156);
     stack->addWidget(m_chart);
-    grid->addWidget(card, 1, 1, 2, 1);
+    grid->addWidget(scroll, 1, 1, 2, 1);
     m_progress = new QProgressBar(this);
     m_progress->hide();
     statusBar()->addPermanentWidget(m_progress);
@@ -108,14 +122,14 @@ void MainWindow::theme(bool dark)
     QColor ink(dark ? "#ffe7f1" : "#40263b");
     QColor card(dark ? "#372739" : "#ffffff");
     QPalette palette;
-    palette.setColor(QPalette::Window, QColor(dark ? "#231925" : "#fff3f7"));
+    palette.setColor(QPalette::Window, QColor(dark ? "#231f26" : "#f8f6f7"));
     for (auto role : {QPalette::Base, QPalette::Button})
         palette.setColor(role, card);
     for (auto role : {QPalette::Text, QPalette::WindowText, QPalette::ButtonText})
         palette.setColor(role, ink);
     palette.setColor(QPalette::PlaceholderText, QColor(dark ? "#efbcd4" : "#915774"));
-    palette.setColor(QPalette::Highlight, QColor("#b62a68"));
-    palette.setColor(QPalette::HighlightedText, Qt::white);
+    palette.setColor(QPalette::Highlight, QColor(dark ? "#793859" : "#f8dce8"));
+    palette.setColor(QPalette::HighlightedText, ink);
     qApp->setPalette(palette);
     QFile file(":/styles/base.qss");
     if (!file.open(QFile::ReadOnly))
@@ -124,7 +138,7 @@ void MainWindow::theme(bool dark)
     css.replace("@card", card.name()).replace("@ink", ink.name())
        .replace("@accent", dark ? "#ff9dc9" : "#ab205c")
        .replace("@border", dark ? "#57384d" : "#f4dce6")
-       .replace("@select", dark ? "#793859" : "#ffd3e5")
-       .replace("@soft", dark ? "#503047" : "#ffebf3");
+       .replace("@select", dark ? "#793859" : "#f8dce8")
+       .replace("@soft", dark ? "#503047" : "#f9eef3");
     qApp->setStyleSheet(css);
 }

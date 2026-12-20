@@ -1,4 +1,7 @@
 <RCC><qresource prefix="/">
+
+    <file>icons/up.svg</file>
+    <file>icons/down.svg</file>
     <file>icons/add.svg</file>
     <file>icons/edit.svg</file>
     <file>icons/remove.svg</file>

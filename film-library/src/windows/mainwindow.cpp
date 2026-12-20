@@ -5,7 +5,7 @@ using namespace Library;
 
 MainWindow::MainWindow() : m_exchange(this)
 {
-    setWindowTitle("FilmLibrary  •  Медиатека фильмов");
+    setWindowTitle("Медиатека фильмов");
     setWindowIcon(QIcon(":/icons/heart.svg"));
     resize(1160, 770);
     restoreGeometry(QSettings().value("geometry").toByteArray());
@@ -94,7 +94,7 @@ void MainWindow::details()
     QPixmap cover;
     if (!cover.loadFromData(QByteArray::fromBase64(film.value("poster").toString().toLatin1())))
         cover.load(":/images/cover.svg");
-    m_cover->setPixmap(cover.scaled(260, 230, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    m_cover->setPixmap(cover.scaled(260, m_cover->height(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     QString title = film.value("title").toString("Нет фильмов");
     m_title->setText(m_title->fontMetrics().elidedText(title, Qt::ElideRight, 270));
     m_title->setToolTip(title);

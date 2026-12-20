@@ -1,9 +1,9 @@
 QWidget { font-size: 14px; }
 QToolBar { border: none; padding: 8px 16px; spacing: 6px; background: @card; }
 QMenuBar { padding: 3px 12px; background: @card; }
-QToolButton, QPushButton { border: none; border-radius: 8px; padding: 8px 12px; background: @soft; }
+QToolButton, QPushButton { border: none; border-radius: 8px; padding: 7px 11px; background: @soft; }
 QToolButton:hover, QPushButton:hover, QMenu::item:selected, QMenuBar::item:selected { background: @select; }
-QPushButton#primary, QToolButton#primary, QLabel#toast { background: #ba2866; color: white; border-radius: 9px; padding: 9px 16px; }
+QPushButton#primary, QToolButton#primary, QLabel#toast { background: #ba2866; color: white; border-radius: 9px; padding: 7px 13px; }
 QPushButton#primary:hover, QToolButton#primary:hover { background: #992054; }
 QLabel#brand { font-size: 29px; font-weight: bold; color: @accent; }
 QLabel#title { font-size: 20px; font-weight: bold; }
@@ -11,9 +11,65 @@ QLabel#meta { color: @accent; font-weight: bold; }
 QFrame#card, QTableView { background: @card; border: 1px solid @border; border-radius: 14px; }
 QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit { background: @card; padding: 8px; border: 1px solid @border; border-radius: 8px; }
 QLineEdit:focus, QTextEdit:focus { border-color: #ef5798; }
-QHeaderView::section { border: none; background: @soft; padding: 11px 6px; font-weight: bold; }
-QTableView { padding: 6px; selection-background-color: @select; selection-color: @ink; outline: none; }
+QHeaderView, QHeaderView::viewport { background: transparent; }
+QHeaderView::section { border: none; background: @soft; padding: 11px 5px; font-weight: bold; }
+QTableView { padding: 0px; selection-background-color: @select; selection-color: @ink; outline: none; }
 QTableView::item { border-bottom: 1px solid @border; padding-left: 5px; }
-QTableView::item:hover { background: @soft; }
+
 QStatusBar { background: @card; padding: 4px; }
 QProgressBar::chunk { background: #ef5798; }
+
+QToolButton, QPushButton, QMenu::item, QMenuBar::item { color: @ink; }
+QMenuBar::item { border-radius: 6px; padding: 6px 12px; }
+QMenu { padding: 7px; background: @card; border: 1px solid @border; border-radius: 11px; }
+QMenu::item { padding: 8px 18px; border-radius: 6px; background: transparent; }
+
+QMenu::item:selected, QMenuBar::item:selected, QMenuBar::item:pressed { color: @ink; background: @select; }
+QToolButton:hover, QPushButton:hover { background: @select; color: @accent; }
+QToolButton:pressed, QPushButton:pressed { background: #a42a61; color: white; }
+QPushButton#primary:hover, QToolButton#primary:hover { color: white; background: #a02058; }
+QPushButton#primary:pressed, QToolButton#primary:pressed { background: #831647; }
+QToolButton:disabled, QPushButton:disabled { color: #aa8698; }
+QLineEdit:hover, QComboBox:hover, QAbstractSpinBox:hover, QTextEdit:hover { border-color: #e67ba7; }
+QComboBox, QSpinBox, QDoubleSpinBox { padding-right: 32px; }
+QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 29px; border: none; border-top-right-radius: 7px; border-bottom-right-radius: 7px; background: @soft; }
+QComboBox::down-arrow { image: url(:/icons/down.svg); width: 15px; height: 15px; }
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {
+    subcontrol-origin: padding; width: 27px; border: none; background: @soft;
+}
+QAbstractSpinBox::up-button { subcontrol-position: top right; border-top-right-radius: 8px; }
+QAbstractSpinBox::down-button { subcontrol-position: bottom right; border-bottom-right-radius: 8px; }
+QAbstractSpinBox::up-arrow { image: url(:/icons/up.svg); width: 14px; height: 14px; }
+QAbstractSpinBox::down-arrow { image: url(:/icons/down.svg); width: 14px; height: 14px; }
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover, QComboBox::drop-down:hover { background: @select; }
+QFrame#choicePopup { background: @card; border: 1px solid @border; border-radius: 11px; padding: 4px; }
+QComboBox QAbstractItemView {
+    background: @card; color: @ink; selection-background-color: @select; selection-color: @ink;
+    outline: none; border: none; padding: 0;
+}
+QComboBox QAbstractItemView::item { min-height: 23px; padding: 5px 10px; border-radius: 6px; }
+QComboBox QAbstractItemView::item:hover, QComboBox QAbstractItemView::item:selected { background: @select; color: @ink; }
+QHeaderView::section:first { border-top-left-radius: 9px; border-bottom-left-radius: 9px; }
+QHeaderView::section:last { border-top-right-radius: 9px; border-bottom-right-radius: 9px; }
+QHeaderView::section:hover { background: @select; color: @accent; }
+QTableView::item:hover:!selected { background: @soft; color: @ink; }
+QTableView::item:selected { background: @select; color: @ink; }
+QTableView::item:only-one { border-radius: 8px; }
+QTableView::item:first { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+QTableView::item:last { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+QScrollArea { background: transparent; }
+
+QComboBox { border-radius: 9px; padding-left: 11px; }
+QComboBox:on, QComboBox:focus, QAbstractSpinBox:focus { border: 1px solid #d6538b; }
+QComboBox QAbstractItemView::item:hover:!selected { color: @accent; background: @soft; }
+QComboBox QAbstractItemView::item:selected { color: @ink; background: @select; }
+QComboBox QScrollBar:vertical { width: 7px; background: @card; }
+QComboBox QScrollBar::handle:vertical { min-height: 24px; background: #d98baa; border-radius: 3px; }
+QComboBox QScrollBar::add-line:vertical, QComboBox QScrollBar::sub-line:vertical { height: 0; }
+QHeaderView::section:first { border-top-left-radius: 13px; }
+QHeaderView::section:last { border-top-right-radius: 13px; }
+
+QInputDialog QListView { background: @card; color: @ink; border: 1px solid @border; border-radius: 9px; padding: 4px; outline: none; }
+QInputDialog QListView::item { padding: 9px; border-radius: 6px; }
+QInputDialog QListView::item:hover { background: @soft; color: @ink; }
+QInputDialog QListView::item:selected { background: @select; color: @ink; }

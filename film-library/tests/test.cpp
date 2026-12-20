@@ -1,3 +1,4 @@
+#include "windows/keydialog.h"
 #include <QtTest>
 #include "windows/mainwindow.h"
 #include "windows/editor.h"
@@ -69,6 +70,16 @@ private slots:
         w.show();
         QTest::qWait(200);
         QCOMPARE(w.m_filter.rowCount(), m_rows.size());
+        QVERIFY(!w.m_table->mask().isEmpty());
+        w.m_genre->showPopup();
+        QTest::qWait(60);
+        QVERIFY(!w.m_genre->view()->window()->mask().isEmpty());
+        w.m_genre->hidePopup();
+        auto menu = w.menuBar()->actions().at(1)->menu();
+        menu->popup(w.mapToGlobal(QPoint(50, 40)));
+        QTest::qWait(60);
+        QVERIFY(!menu->mask().isEmpty());
+        menu->hide();
         w.refresh("demo-0");
         QCOMPARE(w.current().value("id").toString(), "demo-0");
         w.m_table->setFocus();
@@ -98,6 +109,14 @@ private slots:
         w.theme(true);
         w.resize(1080, 715);
         shot(w, "dark");
+        w.refresh("demo-9");
+        w.resize(980, 560);
+        QTest::qWait(100);
+        QVERIFY(w.m_cover->geometry().bottom() < w.m_title->geometry().top());
+        QVERIFY(w.m_title->geometry().bottom() < w.m_meta->geometry().top());
+        QVERIFY(w.m_table->horizontalHeader()->defaultAlignment().testFlag(Qt::AlignLeft));
+        QVERIFY(!QPixmap(":/icons/up.svg").isNull());
+        QVERIFY(!QPixmap(":/icons/down.svg").isNull());
         for (int i = 0; i < 50; ++i)
             w.m_table->selectRow(i % m_rows.size());
         QTimer::singleShot(100, &w, [&] {
@@ -174,16 +193,27 @@ private slots:
         QCOMPARE(spy.first().first().toJsonObject(), m_rows.first().toObject());
     }
 
+    void keyStorage()
+    {
+        QVERIFY(qApp->applicationName().startsWith("FilmTest-"));
+        QVERIFY(KeyDialog::store("test-only"));
+        QCOMPARE(KeyDialog::read(), "test-only");
+        QVERIFY(KeyDialog::store("other-test"));
+        QCOMPARE(KeyDialog::read(), "other-test");
+        QVERIFY(KeyDialog::store({}));
+        QVERIFY(KeyDialog::read().isEmpty());
+    }
+
     void api()
     {
-        if (!qEnvironmentVariableIsSet("FILM_ONLINE"))
-            QSKIP("Set FILM_ONLINE to check HTTPS");
-        Ghibli api;
-        QSignalSpy spy(&api, &Ghibli::received);
-        api.fetch();
-        QVERIFY(spy.wait(20000));
-        QCOMPARE(spy.first().last().toString(), QString());
-        QVERIFY(!spy.first().first().toJsonArray().isEmpty());
+        const auto rows = Kinopoisk::parse(R"({"films":[{"nameRu":"Дюна","year":"2021","genres":[{"genre":"фантастика"}],"posterUrl":"poster.jpg"},{"nameEn":"Unknown"}]})");
+        QCOMPARE(rows.size(), 1);
+        auto film = rows.first().toObject();
+        QCOMPARE(film.value("year").toInt(), 2021);
+        QCOMPARE(film.value("genre").toString(), "Фантастика");
+        QCOMPARE(film.value("nameRu").toString(), "Дюна");
+        QVERIFY(!film.value("posterUrl").toString().isEmpty());
+        QVERIFY(Kinopoisk::parse("invalid").isEmpty());
     }
 
     // Проверяем, что при импорте работает цикл событий главного потока.

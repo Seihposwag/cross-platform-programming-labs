@@ -12,6 +12,8 @@ int main(int argc, char *argv[])
     }
 
     QApplication app(argc, argv);
+    app.setApplicationDisplayName("HalaKittyFilms");
+    // Старое внутреннее имя сохраняет путь к SQLite и настройкам.
     app.setApplicationName(QStringLiteral("FilmLibrary"));
     app.setStyle("Fusion");
     if (app.arguments().contains("--guest"))

@@ -14,3 +14,9 @@ Makefile*
 *.dll
 *.sqlite*
 *.qm
+
+*.log
+log.txt
+.env
+build-*/
+*.key

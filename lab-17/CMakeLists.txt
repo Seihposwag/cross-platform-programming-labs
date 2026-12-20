@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.3 REQUIRED COMPONENTS Core Gui Widgets)
 qt_standard_project_setup()
-qt_add_executable(PlatformDemo main.cpp mainwindow.cpp mainwindow.h
+qt_add_executable(PlatformDemo main.cpp check.h mainwindow.cpp mainwindow.h
     platformservices.cpp platformservices.h)
 target_link_libraries(PlatformDemo PRIVATE Qt6::Widgets)
 if(UNIX AND NOT APPLE)

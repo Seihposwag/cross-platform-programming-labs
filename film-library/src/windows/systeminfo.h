@@ -36,7 +36,12 @@ public:
         row("Постеры JPEG", QImageReader::supportedImageFormats().contains("jpeg") ? "Доступны" : "Ошибка");
         row("Защищённое соединение", QSslSocket::supportsSsl() ? "TLS доступен" : "TLS недоступен");
         row("Разделитель пути", QString(QDir::separator()));
-        row("Журнал", QDir::toNativeSeparators(Library::folder() + "/log.txt"));
+        auto journal = new QPushButton("Открыть папку с log.txt", this);
+        journal->setToolTip(QDir::toNativeSeparators(Library::folder() + "/log.txt"));
+        connect(journal, &QPushButton::clicked, this, [] {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(Library::folder()));
+        });
+        form->addRow("Журнал", journal);
         row("Текст UTF-8", QString::fromUtf8(QString("Съёмки в Москве").toUtf8()));
 #ifdef Q_OS_WIN
         row("Уведомления", QSystemTrayIcon::isSystemTrayAvailable() ? "Системный трей" : "В окне приложения");

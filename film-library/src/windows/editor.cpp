@@ -19,6 +19,7 @@ Editor::Editor(QJsonObject film, QWidget *parent) : QDialog(parent), m_film(film
     m_genre = new QLineEdit(film.value("genre").toString(), this);
     m_rating = new QDoubleSpinBox(this);
     m_rating->setRange(0, Film::MAX_RATING);
+    m_rating->setLocale(QLocale(QLocale::Russian));
     m_rating->setSingleStep(0.1);
     m_rating->setValue(film.value("rating").toDouble());
     const QRegularExpression textRule(R"([^\p{Cc}]*\S[^\p{Cc}]*)");

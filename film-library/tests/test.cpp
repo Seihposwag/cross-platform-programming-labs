@@ -38,6 +38,21 @@ private slots:
         QVERIFY(m_rows.size() >= 5);
     }
 
+    void journal()
+    {
+        auto previous = qInstallMessageHandler(nullptr);
+        Library::installLogger();
+        qInfo() << "Проверка UTF-8";
+        qWarning() << "Неверная оценка";
+        qInstallMessageHandler(previous);
+        QFile file(folder() + "/log.txt");
+        QVERIFY(file.open(QFile::ReadOnly));
+        QString log = QString::fromUtf8(file.readAll());
+        QVERIFY(log.contains("[INFO] Проверка UTF-8"));
+        QVERIFY(log.contains("[WARNING] Неверная оценка"));
+        QVERIFY(log.contains("test.cpp:"));
+    }
+
     void database()
     {
         QCOMPARE(write(m_db, m_rows), QString());

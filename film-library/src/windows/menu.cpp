@@ -63,7 +63,7 @@ void MainWindow::buildMenu()
         info.exec();
     });
     help->addAction("О программе", this, [this] {
-        QMessageBox::about(this, "HalaKittyFilms", "Личная медиатека фильмов • 1.1\n"
+        QMessageBox::about(this, "HalaKittyFilms", "Личная медиатека фильмов • 1.0\n"
             "Двойной щелчок открывает карточку. Изменения сохраняются в SQLite.\n"
             "Поиск фильмов через Kinopoisk API Unofficial.");
     });
